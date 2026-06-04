@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxClient — Manajemen Client Pajak</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⚖️</span>
+      <span class="brand-name">TaxClient</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="clients">
+        <span class="nav-icon">👥</span>
+        <span>Data Client</span>
+      </a>
+      <a href="#" class="nav-item" data-page="add-client">
+        <span class="nav-icon">➕</span>
+        <span>Tambah Client</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <span>© 2024 TaxClient</span>
+    </div>
+  </aside>
+
+  <!-- ===== TOPBAR ===== -->
+  <div class="topbar">
+    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbarDate"></span>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ========== PAGE: DASHBOARD ========== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Ringkasan data client konsultan pajak</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-client">0</div>
+            <div class="stat-label">Total Client</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-layanan-proses">0</div>
+            <div class="stat-label">Layanan Proses</div>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-layanan-selesai">0</div>
+            <div class="stat-label">Layanan Selesai</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">📋</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-layanan">0</div>
+            <div class="stat-label">Total Layanan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Clients -->
+      <div class="dashboard-grid">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Client Terbaru</h3>
+            <button class="btn-link" onclick="goToPage('clients')">Lihat semua →</button>
+          </div>
+          <div id="recentClients">
+            <div class="empty-dash">Belum ada data client</div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Distribusi Jenis Client</h3>
+          </div>
+          <div id="clientDistribution">
+            <div class="empty-dash">Belum ada data</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layanan Aktif -->
+      <div class="dash-card" style="margin-top:20px;">
+        <div class="dash-card-header">
+          <h3>Layanan Sedang Proses</h3>
+          <span class="badge-count" id="badge-proses">0</span>
+        </div>
+        <div id="activeServices">
+          <div class="empty-dash">Tidak ada layanan yang sedang diproses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: DATA CLIENT ========== -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <h1>Data Client</h1>
+        <p>Kelola semua data client konsultan pajak</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Cari nama, NPWP, atau NIK..." oninput="renderClientTable()" />
+        </div>
+        <div class="filter-wrap">
+          <select id="filterJenis" onchange="renderClientTable()">
+            <option value="">Semua Jenis</option>
+            <option value="Pribadi">Pribadi</option>
+            <option value="UMKM">UMKM</option>
+            <option value="Perusahaan">Perusahaan</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="goToPage('add-client')">➕ Tambah Client</button>
+      </div>
+
+      <div class="table-card">
+        <table id="clientTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Client</th>
+              <th>NPWP</th>
+              <th>NIK</th>
+              <th>Jenis Klien</th>
+              <th>Layanan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="clientTableBody">
+            <tr><td colspan="7" class="empty-state">Belum ada data client</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: TAMBAH / EDIT CLIENT ========== -->
+    <div class="page" id="page-add-client">
+      <div class="page-header">
+        <h1 id="formPageTitle">Tambah Client Baru</h1>
+        <p id="formPageSub">Isi data identitas dan layanan client</p>
+      </div>
+
+      <div class="form-layout">
+        <!-- Kolom Kiri: Identitas -->
+        <div class="form-card">
+          <div class="form-card-header">
+            <span class="form-card-icon">📌</span>
+            <h3>Identitas Client</h3>
+          </div>
+          <form id="clientForm">
+            <input type="hidden" id="editClientId" />
+
+            <div class="field">
+              <label for="fNama">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="fNama" placeholder="Nama client" required />
+            </div>
+            <div class="field">
+              <label for="fNpwp">NPWP <span class="req">*</span></label>
+              <input type="text" id="fNpwp" placeholder="XX.XXX.XXX.X-XXX.XXX" required />
+            </div>
+            <div class="field">
+              <label for="fNik">NIK <span class="req">*</span></label>
+              <input type="text" id="fNik" placeholder="16 digit NIK" maxlength="16" required />
+            </div>
+            <div class="field">
+              <label for="fJenis">Jenis Klien <span class="req">*</span></label>
+              <select id="fJenis" required>
+                <option value="">-- Pilih Jenis --</option>
+                <option value="Pribadi">Pribadi</option>
+                <option value="UMKM">UMKM</option>
+                <option value="Perusahaan">Perusahaan</option>
+              </select>
+            </div>
+          </form>
+        </div>
+
+        <!-- Kolom Kanan: Layanan -->
+        <div class="form-card">
+          <div class="form-card-header">
+            <span class="form-card-icon">📋</span>
+            <h3>Layanan</h3>
+          </div>
+
+          <!-- Daftar layanan yang sudah ditambahkan -->
+          <div id="layananList" class="layanan-list">
+            <div class="empty-layanan">Belum ada layanan ditambahkan</div>
+          </div>
+
+          <!-- Form tambah layanan -->
+          <div class="layanan-form">
+
+            <div class="layanan-form-section-label">🗓️ Konsultasi</div>
+            <div class="field-row">
+              <div class="field">
+                <label>Jenis Layanan</label>
+                <select id="fKategori">
+                  <option value="">-- Pilih --</option>
+                  <option value="Konsultasi Pajak">Konsultasi Pajak</option>
+                  <option value="Pelaporan SPT Tahunan">Pelaporan SPT Tahunan</option>
+                  <option value="Pelaporan SPT Masa">Pelaporan SPT Masa</option>
+                  <option value="Pembuatan NPWP">Pembuatan NPWP</option>
+                  <option value="Pemeriksaan Pajak">Pemeriksaan Pajak</option>
+                  <option value="Keberatan & Banding">Keberatan &amp; Banding</option>
+                  <option value="PPh 21">PPh 21</option>
+                  <option value="PPh 23">PPh 23</option>
+                  <option value="PPh Badan">PPh Badan</option>
+                  <option value="PPN">PPN</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Status Layanan</label>
+                <select id="fStatus">
+                  <option value="Proses">Proses</option>
+                  <option value="Selesai">Selesai</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Waktu Konsultasi</label>
+                <input type="datetime-local" id="fWaktu" />
+              </div>
+              <div class="field">
+                <label>Lama Konsultasi</label>
+                <select id="fLama">
+                  <option value="">-- Pilih --</option>
+                  <option>30 menit</option>
+                  <option>1 jam</option>
+                  <option>1,5 jam</option>
+                  <option>2 jam</option>
+                  <option>Lebih dari 2 jam</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Media Konsultasi</label>
+              <select id="fMedia">
+                <option value="">-- Pilih --</option>
+                <option>Tatap Muka</option>
+                <option>WhatsApp</option>
+                <option>Telepon</option>
+                <option>Zoom / Video Call</option>
+                <option>Email</option>
+              </select>
+            </div>
+
+            <div class="layanan-form-section-label">📂 Layanan Kasus</div>
+            <div class="field-row">
+              <div class="field">
+                <label>Jenis Data</label>
+                <select id="fJenisData">
+                  <option value="">-- Pilih --</option>
+                  <option>PPh 21</option>
+                  <option>PPh 22</option>
+                  <option>PPh 23</option>
+                  <option>PPh 25</option>
+                  <option>PPh Badan</option>
+                  <option>PPN</option>
+                  <option>Lainnya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Potensi Pajak (Rp)</label>
+                <input type="number" id="fPotensi" placeholder="0" min="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Uraian Kasus <span class="opt">(opsional)</span></label>
+              <input type="text" id="fUraian" placeholder="Uraian singkat kasus..." />
+            </div>
+
+            <div class="layanan-form-section-label">✅ Penyelesaian</div>
+            <div class="field-row">
+              <div class="field">
+                <label>Pajak Dibayar (Rp)</label>
+                <input type="number" id="fPajakDibayar" placeholder="0" min="0" />
+              </div>
+              <div class="field">
+                <label>Benefit / Penghematan (Rp)</label>
+                <input type="number" id="fBenefit" placeholder="0" min="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Catatan Penyelesaian <span class="opt">(opsional)</span></label>
+              <input type="text" id="fCatatan" placeholder="Catatan hasil penyelesaian..." />
+            </div>
+
+            <button type="button" class="btn btn-outline-blue" onclick="addLayanan()">+ Tambah Layanan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions-bottom">
+        <button class="btn btn-primary" onclick="submitClient()">💾 Simpan Client</button>
+        <button class="btn btn-ghost" onclick="goToPage('clients')">✖ Batal</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== MODAL DETAIL CLIENT ===== -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalClientName">Nama Client</h3>
+          <span class="modal-badge" id="modalClientJenis">Pribadi</span>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
